@@ -22,6 +22,49 @@ a{display:inline-block;margin-top:1.5rem;padding:.9rem 2rem;border:1px solid #E8
 a:hover{background:#E8C375;color:#140b06}
 main{text-align:left}h1,img{display:block}h2{font:400 1.5rem 'Cormorant Garamond',Georgia,serif;color:#F5DCA2;margin:1.8rem 0 .3rem}p a{display:inline;margin:0;padding:0;border:0;text-decoration:underline}
 </style>
+<script>
+(() => {
+  const KEY = 'goldera-consent', ID = '4084831768479507';
+  const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+  const track = (name, data) => { if (window.fbq && get(KEY) !== 'no') fbq('track', name, data); };
+  const money = { value: 39.99, currency: 'EUR' };
+  function load() {
+    if (window.fbq) { fbq('consent', 'grant'); return; }
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', ID);
+    fbq('track', 'PageView');
+    if (/thank-you/.test(location.pathname) && get('goldera-checkout')) { track('Purchase', money); set('goldera-checkout', null); }
+  }
+  function banner() {
+    if (document.getElementById('consent')) return;
+    const box = document.createElement('div');
+    box.id = 'consent';
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', 'Cookie choice');
+    box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;max-width:520px;margin:auto;z-index:50;padding:1rem;background:#140b06;color:#F8F5EF;border:1px solid #E8C375;border-radius:12px;font:400 .85rem/1.5 system-ui,sans-serif;text-align:center';
+    box.innerHTML = 'We use Meta Pixel cookies to measure our ads. <a href="privacy.html" style="all:unset;text-decoration:underline;cursor:pointer;color:#F5DCA2">Privacy Policy</a><br>';
+    for (const [label, value] of [['Reject', 'no'], ['Accept', 'yes']]) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.style.cssText = 'margin:.7rem .4rem 0;padding:.55rem 1.6rem;border:1px solid #E8C375;border-radius:999px;background:transparent;color:#F5DCA2;cursor:pointer;font:inherit';
+      b.onclick = () => { set(KEY, value); box.remove(); if (value === 'yes') load(); else if (window.fbq) fbq('consent', 'revoke'); };
+      box.appendChild(b);
+    }
+    document.body.appendChild(box);
+  }
+  if (get(KEY) === 'yes') load();
+  document.addEventListener('DOMContentLoaded', () => { if (!get(KEY)) banner(); });
+  document.addEventListener('click', e => {
+    const t = e.target.closest('#cookieSettings, #addButton, #checkout');
+    if (!t) return;
+    if (t.id === 'cookieSettings') { e.preventDefault(); banner(); }
+    else if (t.id === 'addButton') { const before = count(); setTimeout(() => { if (count() > before) track('AddToCart', money); }); }
+    else if (count() === 1) { set('goldera-checkout', '1'); track('InitiateCheckout', money); }
+  }, true);
+})();
+</script>
 </head>
 <body>
 <main>
